@@ -1,0 +1,1255 @@
+{
+  "adapter_error_codes": [
+    "session_error",
+    "task_timeout",
+    "transport_error"
+  ],
+  "ai_task_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "actor_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "ai_request_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
+      "explicit_admin_authorization": {
+        "type": "boolean"
+      },
+      "params": {
+        "type": "object"
+      },
+      "permission": {
+        "enum": [
+          "read_only",
+          "edit",
+          "admin"
+        ],
+        "type": "string"
+      },
+      "task_type": {
+        "enum": [
+          "create_primitive_asset",
+          "repair_mesh",
+          "assign_material",
+          "move_vertex",
+          "extrude_face",
+          "validate_project",
+          "set_project_license",
+          "command_plan",
+          "build_table_asset",
+          "build_cup_asset"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "ai_request_id",
+      "actor_id",
+      "task_type"
+    ],
+    "type": "object"
+  },
+  "commands": {
+    "commands": [
+      {
+        "adr_refs": [
+          "ADR-0003"
+        ],
+        "description": "clear one asset from the unreviewed queue after license review (admin)",
+        "effect": "project_governance",
+        "id": "clear_unreviewed_asset",
+        "knowledge_refs": [
+          "KB-LIC-01"
+        ],
+        "minimum_permission": "admin",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "commercial_use": {
+              "enum": [
+                "allowed",
+                "restricted",
+                "forbidden"
+              ],
+              "type": "string"
+            },
+            "evidence_ref": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "license_spdx": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "asset",
+            "license_spdx",
+            "commercial_use",
+            "evidence_ref"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "admin permission",
+          "asset present in project.unreviewed_assets",
+          "review evidence reference supplied"
+        ],
+        "side_effects": [
+          "remove one entry from project.unreviewed_assets"
+        ],
+        "target_kind": "project.unreviewed_assets",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "compute tangents from UV and normals",
+        "effect": "asset_mutation",
+        "id": "compute_tangents",
+        "knowledge_refs": [
+          "KB-NORM-02"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range",
+          "complete UV set and vertex normals present"
+        ],
+        "side_effects": [
+          "replace vertex tangents (xyz + handedness w)"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "create a primitive mesh (box|plane|sphere|cylinder|cone)",
+        "effect": "asset_mutation",
+        "id": "create_primitive",
+        "knowledge_refs": [
+          "KB-TOPO-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "height": {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            "kind": {
+              "enum": [
+                "box",
+                "plane",
+                "sphere",
+                "cylinder",
+                "cone"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "radius": {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            "rings": {
+              "maximum": 512,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "sectors": {
+              "maximum": 1024,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "seg_x": {
+              "maximum": 512,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "seg_z": {
+              "maximum": 512,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "sx": {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            "sy": {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            "sz": {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [],
+        "side_effects": [
+          "append one mesh to project.meshes"
+        ],
+        "target_kind": "project.meshes[new]",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "extrude a face along its normal",
+        "effect": "asset_mutation",
+        "id": "extrude_face",
+        "knowledge_refs": [
+          "KB-TOPO-02"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "distance": {
+              "type": "number"
+            },
+            "face": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "face",
+            "distance"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "append 3 vertices and 6 faces; replace the extruded face"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "flip winding and normals",
+        "effect": "asset_mutation",
+        "id": "flip_normals",
+        "knowledge_refs": [
+          "KB-NORM-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "reverse triangle winding; negate vertex normals"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "generate box (AABB) collision proxies for all meshes (workflow step 6)",
+        "effect": "asset_mutation",
+        "id": "generate_collision_proxies",
+        "knowledge_refs": [
+          "KB-TOPO-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "preconditions": [
+          "project has at least one mesh"
+        ],
+        "side_effects": [
+          "replace project.collision_proxies with one box proxy per mesh"
+        ],
+        "target_kind": "project",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0002",
+          "ADR-0006"
+        ],
+        "description": "import a .glb file into the project (replaces meshes/materials/skeleton)",
+        "effect": "asset_mutation",
+        "id": "import_glb",
+        "knowledge_refs": [
+          "KB-FMT-01",
+          "KB-LIC-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_content_hash": {
+              "maxLength": 64,
+              "minLength": 64,
+              "type": "string"
+            },
+            "glb_path": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "glb_path"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "glb file exists and parses as glTF 2.0 binary"
+        ],
+        "side_effects": [
+          "replace project.meshes/materials/skeleton/collision_proxies with imported content"
+        ],
+        "target_kind": "project",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "move one topological vertex (all coincident split vertices) by delta",
+        "effect": "asset_mutation",
+        "id": "move_vertex",
+        "knowledge_refs": [
+          "KB-TOPO-02"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "delta": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "vertex": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "vertex",
+            "delta"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "modify the positions of all vertices coincident with the selected vertex (welded group)"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "normalize skin weights",
+        "effect": "asset_mutation",
+        "id": "normalize_weights",
+        "knowledge_refs": [
+          "KB-SKIN-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range",
+          "complete skin weights present"
+        ],
+        "side_effects": [
+          "rescale every vertex weight vector to sum 1"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "recompute smooth vertex normals",
+        "effect": "asset_mutation",
+        "id": "recompute_normals",
+        "knowledge_refs": [
+          "KB-NORM-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "replace vertex normals with area-weighted smooth normals"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001",
+          "ADR-0003"
+        ],
+        "description": "create a PBR material and optionally assign to a mesh",
+        "effect": "asset_mutation",
+        "id": "set_material",
+        "knowledge_refs": [
+          "KB-PBR-01",
+          "KB-LIC-01"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "base_color_factor": {
+              "items": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "base_color_texture": {
+              "maxLength": 512,
+              "type": "string"
+            },
+            "color_space_marked": {
+              "type": "boolean"
+            },
+            "license_spdx": {
+              "maxLength": 128,
+              "type": "string"
+            },
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "metallic": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "metallic_roughness_texture": {
+              "maxLength": 512,
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "normal_texture": {
+              "maxLength": 512,
+              "type": "string"
+            },
+            "roughness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range when mesh is given",
+          "textured materials require a license record (V-LIC-01 gate)"
+        ],
+        "side_effects": [
+          "append one material; optionally set mesh.material_index"
+        ],
+        "target_kind": "material",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0003"
+        ],
+        "description": "record the reviewed project license (admin)",
+        "effect": "project_governance",
+        "id": "set_project_license",
+        "knowledge_refs": [
+          "KB-LIC-01"
+        ],
+        "minimum_permission": "admin",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "commercial_use": {
+              "enum": [
+                "allowed",
+                "restricted",
+                "forbidden"
+              ],
+              "type": "string"
+            },
+            "evidence_ref": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "license_spdx": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "license_spdx",
+            "commercial_use",
+            "evidence_ref"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "admin permission",
+          "review evidence reference supplied"
+        ],
+        "side_effects": [
+          "set project.license_spdx and project.license_commercial_use"
+        ],
+        "target_kind": "project.license",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "rigidly translate one mesh by delta (composite assembly)",
+        "effect": "asset_mutation",
+        "id": "translate_mesh",
+        "knowledge_refs": [
+          "KB-TOPO-02"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "delta": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "delta"
+          ],
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "modify all vertex positions of the mesh by delta"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "required",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0003"
+        ],
+        "description": "run validation engine (fails when blockers exist)",
+        "effect": "read_only",
+        "id": "validate",
+        "knowledge_refs": [
+          "KB-TOPO-01",
+          "KB-LIC-01"
+        ],
+        "minimum_permission": "read_only",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {},
+          "type": "object"
+        },
+        "preconditions": [],
+        "side_effects": [
+          "none (read-only)"
+        ],
+        "target_kind": "project",
+        "undoability": "read_only",
+        "validation_gate": "none",
+        "version": "1.0.0"
+      },
+      {
+        "adr_refs": [
+          "ADR-0001"
+        ],
+        "description": "weld vertices within tolerance",
+        "effect": "asset_mutation",
+        "id": "weld_vertices",
+        "knowledge_refs": [
+          "KB-TOPO-03"
+        ],
+        "minimum_permission": "edit",
+        "params_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "mesh": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tolerance": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        },
+        "preconditions": [
+          "mesh index in range"
+        ],
+        "side_effects": [
+          "merge vertices; drop faces degenerate after welding"
+        ],
+        "target_kind": "mesh",
+        "undoability": "undoable",
+        "validation_gate": "repair_progress",
+        "version": "1.0.0"
+      }
+    ],
+    "format": "wmf.command_registry.v1",
+    "versions": {
+      "knowledge_version": "kb-2026-12-10.1",
+      "skill_version": "skill-1.0.0",
+      "validation_rules_version": "vrules-1.0.0"
+    }
+  },
+  "error_codes": [
+    "asset_corrupt",
+    "asset_not_found",
+    "capability_not_negotiated",
+    "idempotency_conflict",
+    "incompatible_protocol",
+    "internal_error",
+    "license_blocked",
+    "permission_denied",
+    "precondition_failed",
+    "project_locked",
+    "project_not_found",
+    "schema_violation",
+    "task_cancelled",
+    "task_not_found",
+    "unknown_method",
+    "validation_blocked"
+  ],
+  "evidence_scope": "mock_engine",
+  "format": "wmf.method_schemas.v1",
+  "methods": [
+    {
+      "capability": "",
+      "method": "protocol.hello",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "capabilities": {
+            "type": "array"
+          },
+          "connection_token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "object"
+          },
+          "product": {
+            "type": "string"
+          },
+          "product_version": {
+            "type": "string"
+          },
+          "protocol_max": {
+            "type": "string"
+          },
+          "protocol_min": {
+            "type": "string"
+          },
+          "session_permission_ceiling": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol_min",
+          "protocol_max",
+          "capabilities"
+        ],
+        "type": "object"
+      },
+      "requires_binding": false,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "asset.export.glb",
+      "method": "asset.export",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "glb_path": {
+            "type": "string"
+          },
+          "manifest_path": {
+            "type": "string"
+          },
+          "test_export": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "glb_path"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": true
+    },
+    {
+      "capability": "asset.query",
+      "method": "asset.get",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "asset.import.glb",
+      "method": "asset.import",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_content_hash": {
+            "type": "string"
+          },
+          "glb_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "glb_path"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": true
+    },
+    {
+      "capability": "asset.query",
+      "method": "asset.list",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "asset.validate",
+      "method": "asset.validate",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "audit.query",
+      "method": "audit.query",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "type": "string"
+          },
+          "from_seq": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "command.execute",
+      "method": "command.execute",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "explicit_admin_authorization": {
+            "type": "boolean"
+          },
+          "params": {
+            "type": "object"
+          },
+          "permission": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": true
+    },
+    {
+      "capability": "event.progress",
+      "method": "event.subscribe",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "topics": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics"
+        ],
+        "type": "object"
+      },
+      "requires_binding": false,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "lab.capabilities",
+      "method": "lab.capabilities",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": false,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "project.lifecycle",
+      "method": "project.close",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "project.lifecycle",
+      "method": "project.create",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "requires_binding": false,
+      "requires_idempotency": true
+    },
+    {
+      "capability": "project.query",
+      "method": "project.info",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "project.lifecycle",
+      "method": "project.open",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "requires_binding": false,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "task.cancel",
+      "method": "task.cancel",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "task.plan",
+      "method": "task.dry_run",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "additionalProperties": false,
+            "description": "Protocol task object. `parameters` is validated per task_type by the C6 planner against ai_task_schema.",
+            "properties": {
+              "ai_request_id": {
+                "type": "string"
+              },
+              "explicit_admin_authorization": {
+                "type": "boolean"
+              },
+              "knowledge_refs": {
+                "type": "array"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "permission": {
+                "enum": [
+                  "read_only",
+                  "edit",
+                  "admin"
+                ],
+                "type": "string"
+              },
+              "task_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "task_type"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "task.execute",
+      "method": "task.execute",
+      "min_permission": "edit",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "additionalProperties": false,
+            "description": "Protocol task object. `parameters` is validated per task_type by the C6 planner against ai_task_schema.",
+            "properties": {
+              "ai_request_id": {
+                "type": "string"
+              },
+              "explicit_admin_authorization": {
+                "type": "boolean"
+              },
+              "knowledge_refs": {
+                "type": "array"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "permission": {
+                "enum": [
+                  "read_only",
+                  "edit",
+                  "admin"
+                ],
+                "type": "string"
+              },
+              "task_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "task_type"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": true
+    },
+    {
+      "capability": "task.plan",
+      "method": "task.plan",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "task": {
+            "additionalProperties": false,
+            "description": "Protocol task object. `parameters` is validated per task_type by the C6 planner against ai_task_schema.",
+            "properties": {
+              "ai_request_id": {
+                "type": "string"
+              },
+              "explicit_admin_authorization": {
+                "type": "boolean"
+              },
+              "knowledge_refs": {
+                "type": "array"
+              },
+              "parameters": {
+                "type": "object"
+              },
+              "permission": {
+                "enum": [
+                  "read_only",
+                  "edit",
+                  "admin"
+                ],
+                "type": "string"
+              },
+              "task_type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "task_type"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "task"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    },
+    {
+      "capability": "task.query",
+      "method": "task.status",
+      "min_permission": "read_only",
+      "params_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "type": "object"
+      },
+      "requires_binding": true,
+      "requires_idempotency": false
+    }
+  ],
+  "protocol": {
+    "max": "1.0.0",
+    "min": "1.0.0",
+    "name": "weft.lab.protocol",
+    "version": "1.0.0"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$id": "weft.lab.protocol/envelope/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "request"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "method",
+          "request_id",
+          "actor"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "response"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "in_reply_to"
+        ]
+      }
+    }
+  ],
+  "description": "Shared envelope for requests, responses and events. Envelope layer tolerates unknown extension fields (forward compatibility); method parameters are validated strictly by their own schemas (additionalProperties: false). See ADR-0007.",
+  "properties": {
+    "actor": {
+      "additionalProperties": false,
+      "properties": {
+        "display_name": {
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "ai",
+            "engine",
+            "system"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "type": "object"
+    },
+    "error": {
+      "$ref": "error.schema.json"
+    },
+    "idempotency_key": {
+      "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "in_reply_to": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "request",
+        "response",
+        "event"
+      ],
+      "type": "string"
+    },
+    "message_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "method": {
+      "pattern": "^[a-z]+\\.[a-z_]+$",
+      "type": "string"
+    },
+    "params": {
+      "type": "object"
+    },
+    "protocol_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "request_id": {
+      "format": "uuid",
+      "type": "string"
+    },
+    "result": {},
+    "sent_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "message_id",
+    "kind"
+  ],
+  "title": "WEFT Lab Protocol Envelope v1 (frozen, P2-01)",
+  "type": "object"
+}

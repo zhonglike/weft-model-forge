@@ -1,0 +1,12 @@
+WEFT MODEL FORGE — Third-Party Notices
+
+This product includes third-party software components listed in
+third_party/LICENSE_MATRIX.md. License texts are in third_party/LICENSES/.
+
+- nlohmann/json 3.11.3 — MIT License (LICENSES/nlohmann-json-MIT.txt)
+- Catch2 3.7.1 — Boost Software License 1.0 (test-only, not shipped in product binaries)
+
+glTF 2.0 file format support is an independent implementation of the
+Khronos glTF specification; no third-party glTF code is included.
+ZIP container, SHA-256 and CRC32 implementations are original code of
+this project (Apache-2.0).

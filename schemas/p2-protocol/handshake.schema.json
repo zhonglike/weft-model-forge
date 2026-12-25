@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "hello_result": {
+      "additionalProperties": false,
+      "properties": {
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "lab": {
+          "additionalProperties": false,
+          "properties": {
+            "asset_exchange_version": {
+              "type": "string"
+            },
+            "knowledge_version": {
+              "type": "string"
+            },
+            "lab_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "vrules_version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "lab_id",
+            "name",
+            "version"
+          ],
+          "type": "object"
+        },
+        "negotiated_version": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "capability_versions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "server_protocol_min": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "type": "string"
+        },
+        "server_protocol_max": {
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "type": "string"
+        },
+        "session_permission_ceiling": {
+          "enum": [
+            "read_only",
+            "edit",
+            "admin"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "negotiated_version",
+        "session_id",
+        "capabilities"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "weft.lab.protocol/handshake/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Version negotiation: both sides declare [min_version, max_version]; the negotiated version is the highest in the intersection. Empty intersection yields incompatible_protocol with both ranges in error details (ADR-0007). Capabilities are independently versioned identifiers of the form name@N (no suffix means @1); the effective set is the name intersection with effective version = min(client, server). connection_token is required on socket transports and ignored on stdio.",
+  "properties": {
+    "capabilities": {
+      "items": {
+        "pattern": "^[a-z]+(\\.[a-z_]+)*(@[1-9][0-9]*)?$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "platform": {
+      "additionalProperties": false,
+      "properties": {
+        "arch": {
+          "type": "string"
+        },
+        "os": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos"
+          ],
+          "type": "string"
+        },
+        "os_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "os"
+      ],
+      "type": "object"
+    },
+    "product": {
+      "examples": [
+        "weft.model.forge",
+        "weftforge.editor"
+      ],
+      "type": "string"
+    },
+    "product_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "type": "string"
+    },
+    "protocol_max": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "protocol_min": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "session_permission_ceiling": {
+      "enum": [
+        "read_only",
+        "edit",
+        "admin"
+      ],
+      "type": "string"
+    },
+    "connection_token": {
+      "type": "string",
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "product",
+    "product_version",
+    "protocol_min",
+    "protocol_max",
+    "capabilities",
+    "platform"
+  ],
+  "title": "protocol.hello handshake v1 (frozen, P2-01)",
+  "type": "object"
+}

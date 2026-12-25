@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "asset_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "compatibility": {
+          "additionalProperties": false,
+          "properties": {
+            "asset_exchange_max": {
+              "type": "string"
+            },
+            "asset_exchange_min": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "content_hash": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "relative_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "asset_id",
+              "relative_path",
+              "content_hash"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "format": {
+          "examples": [
+            "glb"
+          ],
+          "type": "string"
+        },
+        "format_version": {
+          "type": "string"
+        },
+        "manifest_ref": {
+          "type": "string"
+        },
+        "package_path": {
+          "type": "string"
+        },
+        "qualified": {
+          "type": "boolean"
+        },
+        "source_project_id": {
+          "type": "string"
+        },
+        "triangle_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "validation_status": {
+          "enum": [
+            "passed",
+            "passed_with_warnings",
+            "failed"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_id",
+        "content_hash",
+        "format",
+        "validation_status"
+      ],
+      "type": "object"
+    },
+    "export_result": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/asset_ref"
+        },
+        "project_hash_after": {
+          "type": "string"
+        },
+        "test_export": {
+          "type": "boolean"
+        },
+        "validation_report_ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset",
+        "test_export"
+      ],
+      "type": "object"
+    },
+    "import_check_result": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        },
+        "draft_import_allowed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rejection": {
+          "$ref": "error.schema.json"
+        }
+      },
+      "required": [
+        "accepted"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "weft.lab.protocol/asset-ref/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Asset packages travel by file reference plus content hash, never as inline binary (ADR-0006). Engine-side imports are read-only copies with external reference records (ADR-0008).",
+  "title": "Asset reference and export/import results v1 (frozen, P2-01)",
+  "type": "object"
+}

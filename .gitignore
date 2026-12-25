@@ -1,0 +1,6 @@
+build/
+build-clean/
+*.tmp
+build-c7/
+build-c8/
+__pycache__/

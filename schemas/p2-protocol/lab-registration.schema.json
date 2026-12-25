@@ -1,0 +1,102 @@
+{
+  "$id": "weft.lab.protocol/lab-registration/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "File-based Lab discovery registry entry (P2-01 first stage; becomes the Workshop data source later without format migration). Writes are atomic (tmp+rename). Discovery classification: available / incompatible / broken; fake availability is forbidden. Paths must be absolute; relative or ..-traversing paths classify the entry broken (path_safety).",
+  "properties": {
+    "asset_exchange_version": {
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "entrypoint": {
+      "additionalProperties": false,
+      "properties": {
+        "gui_executable": {
+          "type": "string"
+        },
+        "protocol_args": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocol_executable": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "protocol_executable"
+      ],
+      "type": "object"
+    },
+    "install_path": {
+      "type": "string"
+    },
+    "lab_id": {
+      "examples": [
+        "weft.model.forge"
+      ],
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "platforms": {
+      "items": {
+        "enum": [
+          "windows",
+          "linux",
+          "macos"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "protocol_max": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "protocol_min": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "registered_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "registered_by": {
+      "enum": [
+        "self",
+        "engine_locate",
+        "installer"
+      ],
+      "type": "string"
+    },
+    "registration_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+",
+      "type": "string"
+    }
+  },
+  "required": [
+    "registration_version",
+    "lab_id",
+    "name",
+    "version",
+    "entrypoint",
+    "protocol_min",
+    "protocol_max",
+    "capabilities"
+  ],
+  "title": "Lab registration entry v1 (frozen, P2-01)",
+  "type": "object"
+}

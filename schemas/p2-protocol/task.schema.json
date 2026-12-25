@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "plan": {
+      "additionalProperties": false,
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "preflight_errors": {
+          "items": {
+            "$ref": "error.schema.json"
+          },
+          "type": "array"
+        },
+        "project_hash_before": {
+          "type": "string"
+        },
+        "simulated_hash_after": {
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/plan_step"
+          },
+          "type": "array"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plan_id",
+        "task_id",
+        "valid",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "plan_step": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "type": "string"
+        },
+        "min_permission": {
+          "enum": [
+            "read_only",
+            "edit",
+            "admin"
+          ],
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "side_effects": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "type": "string"
+        },
+        "validation_gate": {
+          "enum": [
+            "required",
+            "repair_progress",
+            "none"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_id",
+        "params",
+        "target",
+        "min_permission",
+        "side_effects",
+        "validation_gate"
+      ],
+      "type": "object"
+    },
+    "progress_event": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "type": "string"
+        },
+        "current_step": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "total_steps": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "task_id",
+        "current_step",
+        "total_steps",
+        "command_id"
+      ],
+      "type": "object"
+    },
+    "task": {
+      "additionalProperties": false,
+      "properties": {
+        "explicit_admin_authorization": {
+          "default": false,
+          "type": "boolean"
+        },
+        "knowledge_refs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "permission": {
+          "enum": [
+            "read_only",
+            "edit",
+            "admin"
+          ],
+          "type": "string"
+        },
+        "task_type": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_type",
+        "permission"
+      ],
+      "type": "object"
+    },
+    "task_status": {
+      "additionalProperties": false,
+      "properties": {
+        "completed_steps": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "current_step": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "deduplicated": {
+          "default": false,
+          "type": "boolean"
+        },
+        "error": {
+          "$ref": "error.schema.json"
+        },
+        "plan_id": {
+          "type": "string"
+        },
+        "project_hash_after": {
+          "type": "string"
+        },
+        "project_hash_before": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "planning",
+            "preflight",
+            "executing",
+            "succeeded",
+            "failed",
+            "rejected",
+            "cancelled",
+            "not_executed"
+          ],
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "total_steps": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "validation_status": {
+          "enum": [
+            "passed",
+            "passed_with_warnings",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "cancel_requested": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rolled_back": {
+          "default": false,
+          "type": "boolean"
+        },
+        "recovery_pending": {
+          "default": false,
+          "type": "boolean"
+        },
+        "recovered": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "task_id",
+        "state"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "weft.lab.protocol/task/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Structured task -> finite command plan -> execution, reusing the C6 AI access semantics. Task states map to audit states succeeded/rejected/failed/not_executed.",
+  "title": "Task, plan and task status v1 (frozen, P2-01)",
+  "type": "object"
+}

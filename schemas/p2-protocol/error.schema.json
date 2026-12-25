@@ -1,0 +1,123 @@
+{
+  "$id": "weft.lab.protocol/error/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Named errors with structured details, aligned with WEFTFORGE core Result semantics. Error code set frozen for weft.lab.protocol v1.0.0 (P2-01). capability_not_negotiated semantics frozen per WFM-P2-00 verdict: required capability absent from the negotiated effective set; distinct from incompatible_protocol (version), schema_violation (format) and permission_denied (capability present, permission insufficient). New codes may be appended in minor versions; receivers treat unknown codes as internal_error-class while preserving the original value.",
+  "properties": {
+    "audit_ref": {
+      "additionalProperties": false,
+      "properties": {
+        "chain_head": {
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seq"
+      ],
+      "type": "object"
+    },
+    "code": {
+      "enum": [
+        "incompatible_protocol",
+        "capability_not_negotiated",
+        "unknown_method",
+        "schema_violation",
+        "permission_denied",
+        "precondition_failed",
+        "validation_blocked",
+        "license_blocked",
+        "project_locked",
+        "project_not_found",
+        "asset_not_found",
+        "asset_corrupt",
+        "task_not_found",
+        "task_cancelled",
+        "idempotency_conflict",
+        "timeout",
+        "internal_error"
+      ],
+      "type": "string"
+    },
+    "details": {
+      "properties": {
+        "command_id": {
+          "type": "string"
+        },
+        "field_path": {
+          "type": "string"
+        },
+        "lock_holder": {
+          "type": "string"
+        },
+        "missing_dependencies": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocol_range_local": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "protocol_range_remote": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "rule_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "capability": {
+          "type": "string"
+        },
+        "negotiated_capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "idempotency_scope": {
+          "type": "string"
+        },
+        "original_task_id": {
+          "type": "string"
+        },
+        "holder_actor": {
+          "type": "string"
+        },
+        "holder_session": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "message": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "retryable": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "retryable"
+  ],
+  "title": "Protocol error body v1 (frozen, P2-01)",
+  "type": "object"
+}
