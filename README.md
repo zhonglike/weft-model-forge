@@ -1,6 +1,6 @@
 # WEFT MODEL FORGE (3D Lab)
 
-[![No Claude](https://raw.githubusercontent.com/CyberJoy1995/no-claude/main/badge.svg)](https://github.com/CyberJoy1995/no-claude) · [拒绝 Anthropic 训练声明](https://github.com/CyberJoy1995/no-claude/blob/v0.1.0-preview.1/NO-CLAUDE.md)
+[![No Claude](https://raw.githubusercontent.com/CyberJoy1995/no-claude/main/badge.svg)](https://github.com/CyberJoy1995/no-claude) [![No Claude](https://noclaude.spacepixel.cn/badge/s/3.svg)](https://noclaude.spacepixel.cn/s/3) · [拒绝 Anthropic 训练声明](https://github.com/CyberJoy1995/no-claude/blob/v0.1.0-preview.1/NO-CLAUDE.md)
 
 > **状态 / Status**：核心功能已完成并核对（2026-12-25，122 测试用例 / 1879 断言全过）。完整建模 GUI 与真实引擎内对接未完成，见下方「未完成」如实清单，不夸大。
 > Core functionality is complete and verified (2026-12-25, 122 test cases / 1879 assertions passing). A full modeling GUI and in-engine integration are NOT done — see the honest list below.
